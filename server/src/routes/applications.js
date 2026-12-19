@@ -41,3 +41,30 @@ applications.post('/', validateBody, async (request, response) => {
   const record = await Application.create(request.body);
   response.status(201).json(record);
 });
+
+applications.param('id', (_request, response, next, id) => {
+  if (!/^[a-f\d]{24}$/i.test(id)) {
+    return response.status(400).json({ message: 'Enter a valid application ID.' });
+  }
+
+  next();
+});
+
+applications.patch('/:id', validateBody, async (request, response) => {
+  const record = await Application.findByIdAndUpdate(
+    request.params.id,
+    { $set: request.body },
+    { returnDocument: 'after', runValidators: true },
+  ).lean();
+
+  if (!record) return response.status(404).json({ message: 'Application not found.' });
+
+  response.json(record);
+});
+
+applications.delete('/:id', async (request, response) => {
+  const { deletedCount } = await Application.deleteOne({ _id: request.params.id });
+  if (!deletedCount) return response.status(404).json({ message: 'Application not found.' });
+
+  response.status(204).end();
+});
