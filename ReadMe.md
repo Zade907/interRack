@@ -8,7 +8,15 @@ InterRack is a single-user dashboard for tracking internship applications. Save 
 
 You need Git, Node.js 24 LTS with npm, and a running MongoDB instance. A local MongoDB server or a MongoDB Atlas database works.
 
-On Windows, install Node.js with npm and open a new PowerShell window so it picks up the updated PATH. Run `node --version` and `npm.cmd --version` before installing project dependencies. If either command is unrecognized after installation, restart the app that hosts your terminal, such as VS Code. [Node.js downloads](https://nodejs.org/en/download)
+On Windows, install Node.js with npm and open a new PowerShell window. Run `node --version` and `npm.cmd --version` before installing project dependencies. [Node.js downloads](https://nodejs.org/en/download)
+
+If PowerShell reports that `npm.cmd` is unrecognized after installing Node.js, reload the saved Windows PATH in your current terminal and check again.
+
+```powershell
+$env:Path = [Environment]::GetEnvironmentVariable('Path', 'User') + ';' + $env:Path
+node --version
+npm.cmd --version
+```
 
 From the repository root, install dependencies and create the server’s local environment file. Use `npm` in place of `npm.cmd` on macOS or Linux, and copy `server/.env.example` to `server/.env` with `cp` if the file does not already exist.
 
