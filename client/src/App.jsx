@@ -167,7 +167,7 @@ export default function App() {
 
   return (
     <main className="page-width">
-      <h1>InterRack</h1>
+      <h1><a className="tracker-home" href="/">InterRack</a></h1>
 
       <div className="dashboard">
         <section className="form-panel" aria-labelledby="form-title">
