@@ -1,6 +1,6 @@
 # InterRack
 
-InterRack is a single-user dashboard for tracking internship applications. Save the company, role, application date, status, and optional stipend and notes. Use the dropdown in each row to update its status, or filter the table by Applied, Interview, Offer, or Rejected.
+InterRack is a single-user dashboard for tracking internship applications. Save the company, role, application date, status, and optional stipend and notes. Use the dropdown in each row to update its status, or filter the table by Applied, Interview, Offer, Rejected, or Ghosted.
 
 ![InterRack dashboard with four fictional internship applications](docs/dashboard.png)
 

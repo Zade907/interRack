@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 
-const statuses = ['Applied', 'Interview', 'Offer', 'Rejected']
+const statuses = ['Applied', 'Interview', 'Offer', 'Rejected', 'Ghosted']
 const emptyForm = { company: '', role: '', applicationDate: '', status: 'Applied', stipend: '', notes: '' }
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeZone: 'UTC' })
 
