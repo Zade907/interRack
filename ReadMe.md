@@ -42,7 +42,7 @@ npm.cmd --prefix server run dev
 npm.cmd --prefix client run dev
 ```
 
-Open the address printed by Vite. To check the default API and its MongoDB connection, run `curl.exe http://127.0.0.1:3000/api/health` and look for `{"status":"ok","database":"connected"}`.
+Open the address printed by Vite to view the landing page. Choose **Start tracking** to open the dashboard at `/app`. To check the default API and its MongoDB connection, run `curl.exe http://127.0.0.1:3000/api/health` and look for `{"status":"ok","database":"connected"}`.
 
 ## Architecture
 
@@ -85,3 +85,5 @@ These checks used the installed Code0 VS Code extension’s bundled local indexe
 ## Current scope
 
 InterRack is designed for local, single-user use. It has no accounts, reminders, or hosted instance. A fresh database starts with an empty application list. The screenshot uses fictional applications.
+
+See the [product roadmap](plan.md) and [deployment guide](DEPLOYMENT.md) for the planned cloud release.
