@@ -1,12 +1,14 @@
 # InterRack
 
-InterRack is a MERN application for tracking internship applications and their status. Phase 1 provides a React starter and an Express API with a MongoDB health check.
+InterRack is a single-user dashboard for tracking internship applications. Save the company, role, application date, status, and optional notes. Edit or delete an application as your search progresses, and filter by Applied, Interview, Offer, or Rejected.
+
+![InterRack dashboard with four fictional internship applications](docs/dashboard.png)
 
 ## Run locally
 
-Use Node.js 24 LTS and npm. Start a local MongoDB instance or create a MongoDB Atlas database.
+You need Git, Node.js 24 LTS with npm, and a running MongoDB instance. A local MongoDB server or a MongoDB Atlas database works.
 
-From the project root:
+From the repository root, install dependencies and create the server’s local environment file. Use `npm` in place of `npm.cmd` on macOS or Linux, and copy `server/.env.example` to `server/.env` with `cp` if the file does not already exist.
 
 ```powershell
 npm.cmd --prefix client ci
@@ -14,15 +16,61 @@ npm.cmd --prefix server ci
 if (-not (Test-Path server/.env)) { Copy-Item server/.env.example server/.env }
 ```
 
-The example URI points to a local MongoDB instance. For Atlas, replace `MONGODB_URI` in `server/.env` with your Atlas connection string. The API reads `server/.env` when started with the server commands below.
+| Setting | Where to set it | Default or example |
+| --- | --- | --- |
+| `MONGODB_URI` | `server/.env` | Required. The example uses `mongodb://127.0.0.1:27017/interrack`. For Atlas, use your own connection URI. |
+| `PORT` | `server/.env` | `3000` |
+| `INTER_RACK_API_URL` | `client/.env.local` | `http://127.0.0.1:3000`. Change the target if you change the Express port. |
 
-Run these in separate terminals:
+Start the API and Vite in separate terminals from the repository root.
 
 ```powershell
 npm.cmd --prefix server run dev
+```
+
+```powershell
 npm.cmd --prefix client run dev
 ```
 
-Open the Vite URL printed in the client terminal. Open `http://127.0.0.1:3000/api/health` to confirm the API can ping MongoDB.
+Open the address printed by Vite. To check the default API and its MongoDB connection, run `curl.exe http://127.0.0.1:3000/api/health` and look for `{"status":"ok","database":"connected"}`.
 
-The local `plan.md` tracks milestones and Code0 activities.
+## Architecture
+
+React renders the form and application list. Vite proxies requests under `/api` to Express. On Save, React sends the form as JSON. The Express route checks field types, accepted fields, and calendar dates. Mongoose validates the application fields and writes to MongoDB. The API returns the saved record, and React requests the updated list. Dates are stored at midnight UTC and displayed with their original calendar day.
+
+| Method and path | Result |
+| --- | --- |
+| `GET /api/health` | `200` when the database responds, or `503` when it is unavailable after startup |
+| `GET /api/applications` | `200` with the list, sorted by application date newest first |
+| `POST /api/applications` | `201` with the created application |
+| `PATCH /api/applications/:id` | `200` with the updated application |
+| `DELETE /api/applications/:id` | `204` after deletion |
+
+Create requests accept `company`, `role`, `applicationDate` in `YYYY-MM-DD` format, `status`, and optional `notes`. PATCH accepts any nonempty subset of those fields. Invalid input and malformed IDs return `400`. A valid ID with no matching application returns `404`.
+
+## Verification
+
+Run `npm.cmd --prefix client run lint` and `npm.cmd --prefix client run build` from the repository root. The production bundle can be checked locally with `npm.cmd --prefix client run preview` while the API is running.
+
+| Check | Verified result |
+| --- | --- |
+| Create and reload | Fields and notes persisted in MongoDB and reappeared in date order after reload. |
+| Edit and filter | A role and status change to Interview persisted after reload. All four filters and the filtered empty state worked. |
+| Cancel and confirm deletion | Cancelling preserved the record. Confirming removed it from the dashboard, API results, and MongoDB. |
+| Invalid requests | Blank fields, invalid calendar dates, unsupported statuses, malformed JSON, and malformed IDs returned `400`. Missing records returned `404`. Stored records were unchanged. |
+| API outage | Stopping Express produced an error with a retry button. Retry and reload succeeded after restart. |
+| Keyboard and layout | Keyboard navigation, edit focus, and cancel focus were checked in Edge. The layout fit widths of 1440, 390, and 320 pixels. |
+
+## Code0 activities
+
+These checks used the installed Code0 VS Code extension’s bundled local indexer and the catalog it generated for the dashboard commit `c3da71f`. The app behavior was checked separately in Edge and against the API and MongoDB.
+
+| Activity | How Code0 helped | What I verified |
+| --- | --- | --- |
+| Trace the API and schema wiring | The dependency catalog linked the Express app to the application router and the router to the Mongoose model. | A POST returned `201`, and the new record appeared in MongoDB and the GET response. |
+| Locate create and update input validation | The symbol index located `validateBody` in the application router. | Both methods rejected invalid input. A failed PATCH preserved the existing fields. |
+| Trace the React requests | The HTTP call index located the shared `/api/applications` request and its save and delete call sites. | Browser actions called the API successfully, and the dashboard recovered after an API outage. |
+
+## Current scope
+
+InterRack is designed for local, single-user use. It has no accounts, reminders, or hosted instance. A fresh database starts with an empty application list. The screenshot uses fictional applications.
