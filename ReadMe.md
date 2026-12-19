@@ -44,6 +44,23 @@ npm.cmd --prefix client run dev
 
 Open the address printed by Vite to view the landing page. Choose **Start tracking** to open the dashboard at `/app`. To check the default API and its MongoDB connection, run `curl.exe http://127.0.0.1:3000/api/health` and look for `{"status":"ok","database":"connected"}`.
 
+## Capture applications from Chrome or Edge
+
+The local InterRack Capture extension drafts applications from selected text or a screenshot of the visible job tab. Screenshot OCR runs in the extension with a bundled English model. Review the extracted company, role, stipend, and prep notes, then save the application to the running local API. InterRack stores the fields and notes in MongoDB. Screenshots and full posting text stay out of the database.
+
+From the repository root, build the extension.
+
+```powershell
+npm.cmd --prefix extension ci --ignore-scripts
+npm.cmd --prefix extension run build
+```
+
+1. Open `chrome://extensions` in Chrome or `edge://extensions` in Edge. Turn on **Developer mode**, choose **Load unpacked**, and select `extension/dist`.
+2. Start the tracker and API using the instructions above. Open a job posting, pin or open **InterRack Capture**, and choose **Use selected text** or **Use screenshot**. For selected text, highlight the relevant section before opening the extension. For screenshots, scroll the important text into view first and leave the popup open while it reads the image.
+3. Correct or fill in any fields the extension missed, then choose **Save as Applied**. The date defaults to today and is editable. In the dashboard, expand **Notes** on the application to see the skills and requirements.
+
+This build connects to the local API at `127.0.0.1:3000`. The cloud release needs the signed-in extension flow described in the roadmap. Dense screenshots or missing context can leave fields blank, so highlighted text is often easier to verify.
+
 ## Architecture
 
 React renders the form and application list. Vite proxies requests under `/api` to Express. On Save, React sends the form as JSON. The Express route checks field types, accepted fields, and calendar dates. Mongoose validates the application fields and writes to MongoDB. The API returns the saved record, and React requests the updated list. Dates are stored at midnight UTC and displayed with their original calendar day.

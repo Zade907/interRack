@@ -58,6 +58,8 @@ These values are starting settings for the beta. Tune them against real usage an
 
 ## Phase 5 · Improve the tracker and review costs
 
+- [x] Build a local Chrome and Edge extension that turns selected job text or a visible-tab screenshot into an editable application draft. Run English OCR in the browser and add detected skills and requirements to collapsible notes.
+- [ ] Connect the extension to the authenticated cloud API after the security checks. Use the signed-in account for ownership, apply the same quotas as the dashboard, and review extension permissions and store privacy disclosures before distribution. Keep screenshots in browser memory and send only the reviewed fields and notes.
 - [ ] Start with search by company or role and a sortable application list. Add optional follow-up dates next if beta users need reminders.
 - [ ] Consider exporting a user’s own applications. Keep it bounded by the account quota and protect CSV exports against spreadsheet formula interpretation.
 - [ ] Review sign-ups, usage, feedback, cold starts, and storage growth weekly during beta. Upgrade the bottleneck or pause expansion if capacity stays high. Consider higher limits or paid features only after checking actual costs and demand.

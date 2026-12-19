@@ -250,7 +250,12 @@ export default function App() {
                     <td role="cell" className="application-cell">
                       <strong>{record.company}</strong>
                       <p className="role">{record.role}</p>
-                      {record.notes && <p className="notes">{record.notes}</p>}
+                      {record.notes && (
+                        <details className="application-notes">
+                          <summary>Notes</summary>
+                          <p className="notes">{record.notes}</p>
+                        </details>
+                      )}
                     </td>
                     <td role="cell" className="date-cell">
                       <span className="mobile-label" aria-hidden="true">Applied on</span>

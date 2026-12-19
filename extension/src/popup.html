@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>InterRack Capture</title>
+    <link rel="stylesheet" href="popup.css">
+  </head>
+  <body>
+    <header>
+      <h1>InterRack Capture</h1>
+      <a href="http://localhost:5173/app" target="_blank" rel="noopener noreferrer">Open tracker</a>
+    </header>
+    <p class="hint">Highlight text on the page or capture the visible tab.</p>
+    <div class="actions">
+      <button type="button" id="selection">Use selected text</button>
+      <button type="button" id="screenshot">Use screenshot</button>
+    </div>
+    <p id="feedback" role="status"></p>
+    <form hidden>
+      <fieldset>
+        <legend>Review application</legend>
+        <label for="company">Company</label>
+        <input id="company" name="company" maxlength="120" required>
+        <label for="role">Role</label>
+        <input id="role" name="role" maxlength="120" required>
+        <div class="fields">
+          <div>
+            <label for="applicationDate">Application date</label>
+            <input id="applicationDate" name="applicationDate" type="date" required>
+          </div>
+          <div>
+            <label for="stipend">Stipend (optional)</label>
+            <input id="stipend" name="stipend" maxlength="100">
+          </div>
+        </div>
+        <details>
+          <summary>Notes and skills</summary>
+          <label for="notes" class="sr-only">Notes and skills</label>
+          <textarea id="notes" name="notes" maxlength="2000" rows="5"></textarea>
+        </details>
+        <button type="submit" class="primary">Save as Applied</button>
+      </fieldset>
+    </form>
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

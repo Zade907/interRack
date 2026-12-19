@@ -70,6 +70,8 @@ button.primary:hover { background: #174785; }
 .date-cell time { white-space: nowrap; }
 .status-cell select { width: auto; max-width: 100%; }
 .role, .notes { color: var(--muted); }
+.application-notes { margin-top: .25rem; }
+.application-notes summary { width: fit-content; color: var(--accent); font-size: .85rem; cursor: pointer; }
 .notes { margin-top: .25rem; font-size: .82rem; white-space: pre-wrap; }
 .record-actions { gap: .35rem; }
 .record-actions button { padding: .3rem .5rem; }
