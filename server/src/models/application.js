@@ -11,6 +11,7 @@ const applicationSchema = new mongoose.Schema({
     required: [true, 'Choose a status.'],
     enum: { values: statuses, message: 'Choose Applied, Interview, Offer, or Rejected.' },
   },
+  stipend: { type: String, trim: true, default: '' },
   notes: { type: String, trim: true, default: '' },
 }, { timestamps: true, versionKey: false });
 

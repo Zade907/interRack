@@ -1,6 +1,6 @@
 # InterRack
 
-InterRack is a single-user dashboard for tracking internship applications. Save the company, role, application date, status, and optional notes. Edit or delete an application as your search progresses, and filter by Applied, Interview, Offer, or Rejected.
+InterRack is a single-user dashboard for tracking internship applications. Save the company, role, application date, status, and optional stipend and notes. Use the dropdown in each row to update its status, or filter the table by Applied, Interview, Offer, or Rejected.
 
 ![InterRack dashboard with four fictional internship applications](docs/dashboard.png)
 
@@ -56,7 +56,7 @@ React renders the form and application list. Vite proxies requests under `/api` 
 | `PATCH /api/applications/:id` | `200` with the updated application |
 | `DELETE /api/applications/:id` | `204` after deletion |
 
-Create requests accept `company`, `role`, `applicationDate` in `YYYY-MM-DD` format, `status`, and optional `notes`. PATCH accepts any nonempty subset of those fields. Invalid input and malformed IDs return `400`. A valid ID with no matching application returns `404`.
+Create requests accept `company`, `role`, `applicationDate` in `YYYY-MM-DD` format, `status`, and optional `stipend` and `notes`. Stipend is text so it can include a currency, pay period, or `Unpaid`. A blank stipend clears the value. PATCH accepts any nonempty subset of those fields, including a status-only update from the table. Invalid input and malformed IDs return `400`. A valid ID with no matching application returns `404`.
 
 ## Verification
 
@@ -65,7 +65,8 @@ Run `npm.cmd --prefix client run lint` and `npm.cmd --prefix client run build` f
 | Check | Verified result |
 | --- | --- |
 | Create and reload | Fields and notes persisted in MongoDB and reappeared in date order after reload. |
-| Edit and filter | A role and status change to Interview persisted after reload. All four filters and the filtered empty state worked. |
+| Edit and filter | Role edits and status changes from the row dropdown persisted after reload. The active filter reflected status changes, and a failed update restored the previous selection. |
+| Stipend | Stipends could be added, updated, and cleared. Older records without a stipend still displayed and could be edited. |
 | Cancel and confirm deletion | Cancelling preserved the record. Confirming removed it from the dashboard, API results, and MongoDB. |
 | Invalid requests | Blank fields, invalid calendar dates, unsupported statuses, malformed JSON, and malformed IDs returned `400`. Missing records returned `404`. Stored records were unchanged. |
 | API outage | Stopping Express produced an error with a retry button. Retry and reload succeeded after restart. |

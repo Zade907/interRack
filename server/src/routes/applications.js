@@ -3,7 +3,7 @@ import { Application } from '../models/application.js';
 
 export const applications = Router();
 
-const fields = new Set(['company', 'role', 'applicationDate', 'status', 'notes']);
+const fields = new Set(['company', 'role', 'applicationDate', 'status', 'stipend', 'notes']);
 
 function validateBody(request, response, next) {
   const body = request.body;

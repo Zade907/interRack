@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 
 const statuses = ['Applied', 'Interview', 'Offer', 'Rejected']
-const emptyForm = { company: '', role: '', applicationDate: '', status: 'Applied', notes: '' }
+const emptyForm = { company: '', role: '', applicationDate: '', status: 'Applied', stipend: '', notes: '' }
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeZone: 'UTC' })
 
 async function requestApplications(path = '', options = {}) {
@@ -34,6 +34,7 @@ export default function App() {
   const [actionError, setActionError] = useState('')
   const [saving, setSaving] = useState(false)
   const [deletingId, setDeletingId] = useState(null)
+  const [statusUpdate, setStatusUpdate] = useState(null)
   const [editingId, setEditingId] = useState(null)
   const [filter, setFilter] = useState('')
   const [notice, setNotice] = useState('')
@@ -41,7 +42,7 @@ export default function App() {
   const filterInput = useRef(null)
   const editTrigger = useRef(null)
   const visibleRecords = filter ? records.filter((record) => record.status === filter) : records
-  const busy = loading || saving || Boolean(deletingId)
+  const busy = loading || saving || Boolean(deletingId || statusUpdate)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -77,6 +78,7 @@ export default function App() {
       role: record.role,
       applicationDate: record.applicationDate.slice(0, 10),
       status: record.status,
+      stipend: record.stipend ?? '',
       notes: record.notes ?? '',
     })
     setFormError('')
@@ -139,104 +141,151 @@ export default function App() {
     }
   }
 
+  async function updateStatus(record, event) {
+    const select = event.currentTarget
+    const status = select.value
+    if (busy || status === record.status) return
+
+    setStatusUpdate({ id: record._id, status })
+    setActionError('')
+    setNotice('')
+
+    try {
+      const updated = await requestApplications(`/${record._id}`, { method: 'PATCH', body: { status } })
+      if (filterInput.current.value && filterInput.current.value !== updated.status && document.activeElement === select) {
+        filterInput.current.focus()
+      }
+      setRecords((previous) => previous.map((item) => item._id === updated._id ? updated : item))
+      if (editingId === updated._id) setForm((previous) => ({ ...previous, status: updated.status }))
+      setNotice('Status updated.')
+    } catch (error) {
+      setActionError(error.message)
+    } finally {
+      setStatusUpdate(null)
+    }
+  }
+
   return (
-    <>
-      <header className="topbar">
-        <div className="page-width brand"><span className="brand-mark" aria-hidden="true">IR</span> InterRack</div>
-      </header>
-      <main className="page-width">
-        <div className="intro">
-          <h1>Internship tracker</h1>
-          <p>Keep track of where you applied and what happened next.</p>
-        </div>
+    <main className="page-width">
+      <h1>InterRack</h1>
 
-        <div className="dashboard">
-          <section className="panel form-panel" aria-labelledby="form-title">
-            <h2 id="form-title">{editingId ? 'Edit application' : 'Add application'}</h2>
-            <form onSubmit={saveApplication}>
-              <div className="field">
-                <label htmlFor="company">Company</label>
-                <input ref={companyInput} id="company" name="company" placeholder="e.g. Northstar Studio" value={form.company} onChange={updateField} readOnly={saving} required />
-              </div>
-              <div className="field">
-                <label htmlFor="role">Role</label>
-                <input id="role" name="role" placeholder="e.g. Frontend Intern" value={form.role} onChange={updateField} readOnly={saving} required />
-              </div>
-              <div className="field">
-                <label htmlFor="applicationDate">Application date</label>
-                <input id="applicationDate" name="applicationDate" type="date" value={form.applicationDate} onChange={updateField} readOnly={saving} required />
-              </div>
-              <div className="field">
-                <label htmlFor="status">Status</label>
-                <select id="status" name="status" value={form.status} onChange={updateField} disabled={saving}>
-                  {statuses.map((status) => <option key={status}>{status}</option>)}
-                </select>
-              </div>
-              <div className="field">
-                <label htmlFor="notes">Notes <span className="optional">(optional)</span></label>
-                <textarea id="notes" name="notes" rows="3" value={form.notes} onChange={updateField} readOnly={saving} />
-              </div>
-              {formError && <p className="error" role="alert">{formError}</p>}
-              <div className="form-actions">
-                <button className="primary" disabled={busy}>{saving ? 'Saving…' : editingId ? 'Save changes' : 'Add application'}</button>
-                {editingId && <button type="button" onClick={cancelEditing} disabled={saving}>Cancel</button>}
-              </div>
-            </form>
-          </section>
-
-          <section className="panel list-panel" aria-labelledby="list-title">
-            <div className="list-heading">
-              <div className="list-title">
-                <h2 id="list-title">Applications</h2>
-                {!loading && !loadError && <span className="count" aria-label={`${visibleRecords.length} shown`}>{visibleRecords.length}</span>}
-              </div>
-              <div className="filter">
-                <label htmlFor="filter">Filter by status</label>
-                <select ref={filterInput} id="filter" value={filter} onChange={(event) => setFilter(event.target.value)}>
-                  <option value="">All statuses</option>
-                  {statuses.map((status) => <option key={status}>{status}</option>)}
-                </select>
-              </div>
+      <div className="dashboard">
+        <section className="form-panel" aria-labelledby="form-title">
+          <h2 id="form-title">{editingId ? 'Edit application' : 'Add application'}</h2>
+          <form onSubmit={saveApplication}>
+            <div className="field">
+              <label htmlFor="company">Company</label>
+              <input ref={companyInput} id="company" name="company" value={form.company} onChange={updateField} readOnly={saving} required />
             </div>
-            {notice && <p className="notice" role="status">{notice}</p>}
-            {actionError && <p className="action-error error" role="alert">{actionError}</p>}
-            {loading && <p className="list-state" role="status">Loading applications…</p>}
-            {!loading && loadError && (
-              <div className="list-state">
-                <p className="error" role="alert">{loadError}</p>
-                <button type="button" onClick={reload}>Try again</button>
-              </div>
-            )}
-            {!loading && !loadError && visibleRecords.length === 0 && (
-              <div className="list-state">
-                <h3>{filter ? 'No matching applications' : 'No applications yet'}</h3>
-                {filter ? <button type="button" onClick={() => { setFilter(''); filterInput.current.focus() }}>Show all statuses</button>
-                  : <p>Add an application to start tracking it here.</p>}
-              </div>
-            )}
-            {!loading && !loadError && visibleRecords.length > 0 && (
-              <ul className="records">
+            <div className="field">
+              <label htmlFor="role">Role</label>
+              <input id="role" name="role" value={form.role} onChange={updateField} readOnly={saving} required />
+            </div>
+            <div className="field">
+              <label htmlFor="applicationDate">Application date</label>
+              <input id="applicationDate" name="applicationDate" type="date" value={form.applicationDate} onChange={updateField} readOnly={saving} required />
+            </div>
+            <div className="field">
+              <label htmlFor="status">Status</label>
+              <select id="status" name="status" value={form.status} onChange={updateField} disabled={busy}>
+                {statuses.map((status) => <option key={status}>{status}</option>)}
+              </select>
+            </div>
+            <div className="field">
+              <label htmlFor="stipend">Stipend <span className="optional">(optional)</span></label>
+              <input id="stipend" name="stipend" placeholder="e.g. ₹20,000/month" value={form.stipend} onChange={updateField} readOnly={saving} />
+            </div>
+            <div className="field">
+              <label htmlFor="notes">Notes <span className="optional">(optional)</span></label>
+              <textarea id="notes" name="notes" rows="3" value={form.notes} onChange={updateField} readOnly={saving} />
+            </div>
+            {formError && <p className="error" role="alert">{formError}</p>}
+            <div className="form-actions">
+              <button className="primary" disabled={busy}>{saving ? 'Saving…' : editingId ? 'Save changes' : 'Add application'}</button>
+              {editingId && <button type="button" onClick={cancelEditing} disabled={busy}>Cancel</button>}
+            </div>
+          </form>
+        </section>
+
+        <section className="list-panel" aria-labelledby="list-title">
+          <div className="list-heading">
+            <h2 id="list-title">Applications</h2>
+            <div className="filter">
+              <label htmlFor="filter">Filter by status</label>
+              <select ref={filterInput} id="filter" value={filter} onChange={(event) => setFilter(event.target.value)}>
+                <option value="">All statuses</option>
+                {statuses.map((status) => <option key={status}>{status}</option>)}
+              </select>
+            </div>
+          </div>
+          {notice && <p className="notice" role="status">{notice}</p>}
+          {actionError && <p className="action-error error" role="alert">{actionError}</p>}
+          {loading && <p className="list-state" role="status">Loading applications…</p>}
+          {!loading && loadError && (
+            <div className="list-state">
+              <p className="error" role="alert">{loadError}</p>
+              <button type="button" onClick={reload}>Try again</button>
+            </div>
+          )}
+          {!loading && !loadError && visibleRecords.length === 0 && (
+            <div className="list-state">
+              <h3>{filter ? 'No matching applications' : 'No applications yet'}</h3>
+              {filter && <button type="button" onClick={() => { setFilter(''); filterInput.current.focus() }}>Show all statuses</button>}
+            </div>
+          )}
+          {!loading && !loadError && visibleRecords.length > 0 && (
+            <table className="records" role="table" aria-labelledby="list-title">
+              <thead role="rowgroup">
+                <tr role="row">
+                  <th role="columnheader" scope="col">Company / Role</th>
+                  <th role="columnheader" scope="col">Applied on</th>
+                  <th role="columnheader" scope="col">Stipend</th>
+                  <th role="columnheader" scope="col">Status</th>
+                  <th role="columnheader" scope="col">Actions</th>
+                </tr>
+              </thead>
+              <tbody role="rowgroup">
                 {visibleRecords.map((record) => (
-                  <li className="record" key={record._id}>
-                    <div className="record-title">
-                      <div><h3>{record.role}</h3><p className="company">{record.company}</p></div>
-                      <span className={`status ${record.status.toLowerCase()}`}>{record.status}</span>
-                    </div>
-                    <time dateTime={record.applicationDate.slice(0, 10)}>{dateFormat.format(new Date(record.applicationDate))}</time>
-                    {record.notes && <p className="notes">{record.notes}</p>}
-                    <div className="record-actions">
-                      <button type="button" disabled={busy} aria-label={`Edit ${record.role} at ${record.company}`} onClick={(event) => startEditing(record, event)}>Edit</button>
-                      <button type="button" className="delete" disabled={busy} aria-label={`Delete ${record.role} at ${record.company}`} onClick={() => deleteApplication(record)}>
-                        {deletingId === record._id ? 'Deleting…' : 'Delete'}
-                      </button>
-                    </div>
-                  </li>
+                  <tr role="row" key={record._id}>
+                    <td role="cell" className="application-cell">
+                      <strong>{record.company}</strong>
+                      <p className="role">{record.role}</p>
+                      {record.notes && <p className="notes">{record.notes}</p>}
+                    </td>
+                    <td role="cell" className="date-cell">
+                      <span className="mobile-label" aria-hidden="true">Applied on</span>
+                      <time dateTime={record.applicationDate.slice(0, 10)}>{dateFormat.format(new Date(record.applicationDate))}</time>
+                    </td>
+                    <td role="cell" className="stipend-cell">
+                      <span className="mobile-label" aria-hidden="true">Stipend</span>
+                      {record.stipend || <span className="unspecified" aria-label="Not specified">—</span>}
+                    </td>
+                    <td role="cell" className="status-cell">
+                      <span className="mobile-label" aria-hidden="true">Status</span>
+                      <select
+                        aria-label={`Status for ${record.role} at ${record.company}`}
+                        aria-disabled={busy}
+                        value={statusUpdate?.id === record._id ? statusUpdate.status : record.status}
+                        onChange={(event) => updateStatus(record, event)}
+                      >
+                        {statuses.map((status) => <option key={status}>{status}</option>)}
+                      </select>
+                    </td>
+                    <td role="cell" className="actions-cell">
+                      <div className="record-actions">
+                        <button type="button" disabled={busy} aria-label={`Edit ${record.role} at ${record.company}`} onClick={(event) => startEditing(record, event)}>Edit</button>
+                        <button type="button" className="delete" disabled={busy} aria-label={`Delete ${record.role} at ${record.company}`} onClick={() => deleteApplication(record)}>
+                          {deletingId === record._id ? 'Deleting…' : 'Delete'}
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
                 ))}
-              </ul>
-            )}
-          </section>
-        </div>
-      </main>
-    </>
+              </tbody>
+            </table>
+          )}
+        </section>
+      </div>
+    </main>
   )
 }
