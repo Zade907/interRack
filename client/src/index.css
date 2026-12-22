@@ -80,6 +80,15 @@ button.primary:hover { background: #174785; }
 .record-actions { gap: .35rem; }
 .record-actions button { padding: .3rem .5rem; }
 .delete { color: #a02224; }
+.delete-dialog { width: min(28rem, calc(100% - 2rem)); padding: 1.25rem; border: 1px solid var(--border); border-radius: .4rem; color: inherit; }
+.delete-dialog::backdrop { background: rgb(20 29 39 / 42%); }
+.delete-dialog p { margin-top: .55rem; overflow-wrap: anywhere; }
+.delete-dialog form { grid-template-columns: 1fr; }
+.delete-preference { display: flex; align-items: center; gap: .5rem; font-weight: 400; }
+.delete-preference input { width: auto; margin: 0; accent-color: var(--accent); }
+.dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; }
+button.confirm-delete { background: #a02224; border-color: #a02224; color: #fff; }
+button.confirm-delete:hover { background: #83191b; }
 .mobile-label { display: none; }
 
 @media (max-width: 60rem) {

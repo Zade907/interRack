@@ -3,6 +3,7 @@ import { applicationDateFormat, requestApplications } from './applications.js'
 
 const statuses = ['Applied', 'Interview', 'Offer', 'Rejected', 'Ghosted']
 const emptyForm = { company: '', role: '', applicationDate: '', status: 'Applied', stipend: '', notes: '' }
+const deletionPreference = 'interrack.skipDeletionConfirmation'
 
 export default function App() {
   const [records, setRecords] = useState([])
@@ -14,6 +15,14 @@ export default function App() {
   const [actionError, setActionError] = useState('')
   const [saving, setSaving] = useState(false)
   const [deletingId, setDeletingId] = useState(null)
+  const [deleteCandidate, setDeleteCandidate] = useState(null)
+  const [skipDeletionConfirmation, setSkipDeletionConfirmation] = useState(() => {
+    try {
+      return localStorage.getItem(deletionPreference) === 'true'
+    } catch {
+      return false
+    }
+  })
   const [statusUpdate, setStatusUpdate] = useState(null)
   const [editingId, setEditingId] = useState(null)
   const [filter, setFilter] = useState('')
@@ -21,6 +30,8 @@ export default function App() {
   const companyInput = useRef(null)
   const filterInput = useRef(null)
   const editTrigger = useRef(null)
+  const deleteDialog = useRef(null)
+  const cancelDelete = useRef(null)
   const visibleRecords = filter ? records.filter((record) => record.status === filter) : records
   const busy = loading || saving || Boolean(deletingId || statusUpdate)
 
@@ -38,6 +49,13 @@ export default function App() {
 
     return () => controller.abort()
   }, [requestNumber])
+
+  useEffect(() => {
+    if (deleteCandidate) {
+      deleteDialog.current.showModal()
+      cancelDelete.current.focus()
+    }
+  }, [deleteCandidate])
 
   function reload() {
     setLoading(true)
@@ -101,8 +119,33 @@ export default function App() {
     }
   }
 
+  function requestDeletion(record) {
+    if (busy) return
+    if (skipDeletionConfirmation) {
+      deleteApplication(record)
+    } else {
+      setDeleteCandidate(record)
+    }
+  }
+
+  function finishDeleteConfirmation(event) {
+    const dialog = event.currentTarget
+    setDeleteCandidate(null)
+    if (dialog.returnValue !== 'delete') return
+
+    if (dialog.querySelector('input[name="skipConfirmation"]').checked) {
+      setSkipDeletionConfirmation(true)
+      try {
+        localStorage.setItem(deletionPreference, 'true')
+      } catch {
+        // The preference still applies while this page remains open.
+      }
+    }
+    deleteApplication(deleteCandidate)
+  }
+
   async function deleteApplication(record) {
-    if (busy || !window.confirm(`Delete the ${record.role} application at ${record.company}?`)) return
+    if (busy) return
 
     setDeletingId(record._id)
     setActionError('')
@@ -267,7 +310,7 @@ export default function App() {
                     <td role="cell" className="actions-cell">
                       <div className="record-actions">
                         <button type="button" disabled={busy} aria-label={`Edit ${record.role} at ${record.company}`} onClick={(event) => startEditing(record, event)}>Edit</button>
-                        <button type="button" className="delete" disabled={busy} aria-label={`Delete ${record.role} at ${record.company}`} onClick={() => deleteApplication(record)}>
+                        <button type="button" className="delete" disabled={busy} aria-label={`Delete ${record.role} at ${record.company}`} onClick={() => requestDeletion(record)}>
                           {deletingId === record._id ? 'Deleting…' : 'Delete'}
                         </button>
                       </div>
@@ -279,6 +322,24 @@ export default function App() {
           )}
         </section>
       </div>
+      {deleteCandidate && (
+        <dialog ref={deleteDialog} className="delete-dialog" aria-labelledby="delete-title" aria-describedby="delete-description" onClose={finishDeleteConfirmation}>
+          <h2 id="delete-title">Delete application?</h2>
+          <p id="delete-description">
+            <strong>{deleteCandidate.role} at {deleteCandidate.company}</strong> will move to Recently deleted, where you can restore it for up to 7 days.
+          </p>
+          <form method="dialog">
+            <label className="delete-preference">
+              <input type="checkbox" name="skipConfirmation" />
+              Never ask again when deleting applications
+            </label>
+            <div className="dialog-actions">
+              <button ref={cancelDelete} value="cancel">Cancel</button>
+              <button className="confirm-delete" value="delete">Delete application</button>
+            </div>
+          </form>
+        </dialog>
+      )}
     </main>
   )
 }

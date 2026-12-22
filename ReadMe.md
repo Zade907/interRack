@@ -86,7 +86,7 @@ Run `npm.cmd --prefix client run lint` and `npm.cmd --prefix client run build` f
 | Create and reload | Fields and notes persisted in MongoDB and reappeared in date order after reload. |
 | Edit and filter | Role edits and status changes from the row dropdown persisted after reload. The active filter reflected status changes, and a failed update restored the previous selection. |
 | Stipend | Stipends could be added, updated, and cleared. Older records without a stipend still displayed and could be edited. |
-| Delete and restore | Cancelling preserved the record. Confirming moved it to Recently deleted, where it could be restored with its original fields and application date. |
+| Delete and restore | The in-page dialog lets you cancel, delete, or skip future deletion prompts in this browser. Deleted applications can be restored with their original fields and application date. |
 | History retention | The 50 newest deletions remain restorable. A MongoDB TTL index removes records after seven days, and the API excludes expired entries even before MongoDB finishes cleanup. |
 | Invalid requests | Blank fields, invalid calendar dates, unsupported statuses, malformed JSON, and malformed IDs returned `400`. Missing records returned `404`. Stored records were unchanged. |
 | API outage | Stopping Express produced an error with a retry button. Retry and reload succeeded after restart. |
