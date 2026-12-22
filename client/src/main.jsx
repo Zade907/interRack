@@ -2,12 +2,14 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
+import History from './History.jsx'
 import Landing from './Landing.jsx'
 
-const showTracker = window.location.pathname === '/app' || window.location.pathname === '/app/'
+const path = window.location.pathname.replace(/\/$/, '')
+const Page = { '/app': App, '/history': History }[path] || Landing
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    {showTracker ? <App /> : <Landing />}
+    <Page />
   </StrictMode>,
 )

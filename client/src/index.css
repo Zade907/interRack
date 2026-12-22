@@ -55,6 +55,10 @@ button.primary:hover { background: #174785; }
 .list-heading, .filter, .form-actions, .record-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .list-heading { justify-content: space-between; margin-bottom: .75rem; }
 .filter select { width: auto; }
+.list-tools, .history-heading { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
+.history-link { display: inline-flex; align-items: center; gap: .35rem; color: var(--accent); font-size: .875rem; font-weight: 600; text-underline-offset: .15em; }
+.history-heading { justify-content: space-between; margin-block: .85rem 1rem; color: var(--muted); }
+.history-heading a { color: var(--accent); }
 .list-state { border-block: 1px solid var(--border); padding: 1rem .65rem; color: var(--muted); }
 .list-state button { margin-top: .55rem; }
 .action-error, .notice { margin-bottom: .55rem; font-size: .9rem; }

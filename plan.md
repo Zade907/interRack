@@ -19,7 +19,7 @@ The current tracker was built for one local user. Its API currently has no authe
 
 - [ ] Integrate Clerk’s React and Express SDKs. Start with Google sign-in and sign-out. Revisit email sign-in after the first release or if Google eligibility blocks the beta.
 - [ ] Guard `/app` in the client and require a verified session for every applications API request. After sign-in, send the user back to `/app`. Configure the production origin as an authorized party and review CSRF protections for state-changing requests.
-- [ ] Store the immutable Clerk user ID as `ownerId` on each application. Derive it from the verified session. Scope list, update, and delete queries by `ownerId`, and add a compound index for the owner’s date-sorted list.
+- [ ] Store the immutable Clerk user ID as `ownerId` on each application. Derive it from the verified session. Scope active queries, history, and restore operations by `ownerId`. Apply the 50-record deletion history cap per owner and add an index for the owner’s date-sorted list.
 - [ ] Keep existing local data in its local database. If someone wants to bring it along, use an explicit import into their verified account in a later phase. Keep deployment databases empty or populated with fictional staging data.
 - [ ] Add tests for signed-out access, expired sessions, and isolation across two test accounts. Missing and out-of-account records should both return `404` on individual record operations.
 
@@ -59,6 +59,7 @@ These values are starting settings for the beta. Tune them against real usage an
 ## Phase 5 · Improve the tracker and review costs
 
 - [x] Build a local Chrome and Edge extension that turns selected job text or a visible-tab screenshot into an editable application draft. Run English OCR in the browser and add detected skills and requirements to collapsible notes.
+- [x] Add Recently deleted with restore, applied and deleted timestamps, and retention of up to 50 records for seven days.
 - [ ] Connect the extension to the authenticated cloud API after the security checks. Use the signed-in account for ownership, apply the same quotas as the dashboard, and review extension permissions and store privacy disclosures before distribution. Keep screenshots in browser memory and send only the reviewed fields and notes.
 - [ ] Start with search by company or role and a sortable application list. Add optional follow-up dates next if beta users need reminders.
 - [ ] Consider exporting a user’s own applications. Keep it bounded by the account quota and protect CSV exports against spreadsheet formula interpretation.

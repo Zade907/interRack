@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { Application } from '../models/application.js';
+import { Application, historyCutoff, historyLimit, historyOrder, trimDeletionHistory } from '../models/application.js';
 
 export const applications = Router();
 
@@ -33,7 +33,13 @@ function validateBody(request, response, next) {
 }
 
 applications.get('/', async (_request, response) => {
-  const records = await Application.find().sort({ applicationDate: -1, _id: -1 }).lean();
+  const records = await Application.find({ deletedAt: null }).sort({ applicationDate: -1, _id: -1 }).lean();
+  response.json(records);
+});
+
+applications.get('/history', async (_request, response) => {
+  const records = await Application.find({ deletedAt: { $gt: historyCutoff() } })
+    .sort(historyOrder).limit(historyLimit).lean();
   response.json(records);
 });
 
@@ -51,8 +57,8 @@ applications.param('id', (_request, response, next, id) => {
 });
 
 applications.patch('/:id', validateBody, async (request, response) => {
-  const record = await Application.findByIdAndUpdate(
-    request.params.id,
+  const record = await Application.findOneAndUpdate(
+    { _id: request.params.id, deletedAt: null },
     { $set: request.body },
     { returnDocument: 'after', runValidators: true },
   ).lean();
@@ -63,8 +69,24 @@ applications.patch('/:id', validateBody, async (request, response) => {
 });
 
 applications.delete('/:id', async (request, response) => {
-  const { deletedCount } = await Application.deleteOne({ _id: request.params.id });
-  if (!deletedCount) return response.status(404).json({ message: 'Application not found.' });
+  const { matchedCount } = await Application.updateOne(
+    { _id: request.params.id, deletedAt: null },
+    { $set: { deletedAt: new Date() } },
+  );
+  if (!matchedCount) return response.status(404).json({ message: 'Application not found.' });
 
+  await trimDeletionHistory();
   response.status(204).end();
+});
+
+applications.post('/:id/restore', async (request, response) => {
+  const record = await Application.findOneAndUpdate(
+    { _id: request.params.id, deletedAt: { $gt: historyCutoff() } },
+    { $unset: { deletedAt: 1 } },
+    { returnDocument: 'after' },
+  ).lean();
+
+  if (!record) return response.status(404).json({ message: 'This application is no longer in Recently deleted.' });
+
+  response.json(record);
 });

@@ -1,28 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
+import { applicationDateFormat, requestApplications } from './applications.js'
 
 const statuses = ['Applied', 'Interview', 'Offer', 'Rejected', 'Ghosted']
 const emptyForm = { company: '', role: '', applicationDate: '', status: 'Applied', stipend: '', notes: '' }
-const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeZone: 'UTC' })
-
-async function requestApplications(path = '', options = {}) {
-  const { body, ...requestOptions } = options
-  const response = await fetch(`/api/applications${path}`, {
-    ...requestOptions,
-    ...(body && { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
-  }).catch((error) => {
-    if (requestOptions.signal?.aborted) throw error
-    throw new Error('The API is unavailable. Check that the server is running and try again.')
-  })
-
-  if (response.status === 204) return
-
-  const data = await response.json().catch(() => null)
-  if (!response.ok || data === null) {
-    throw new Error(data?.message || 'The API is unavailable. Check that the server is running and try again.')
-  }
-
-  return data
-}
 
 export default function App() {
   const [records, setRecords] = useState([])
@@ -131,7 +111,7 @@ export default function App() {
     try {
       await requestApplications(`/${record._id}`, { method: 'DELETE' })
       if (editingId === record._id) resetForm()
-      setNotice('Application deleted.')
+      setNotice('Application moved to Recently deleted.')
       filterInput.current.focus()
       reload()
     } catch (error) {
@@ -210,12 +190,20 @@ export default function App() {
         <section className="list-panel" aria-labelledby="list-title">
           <div className="list-heading">
             <h2 id="list-title">Applications</h2>
-            <div className="filter">
-              <label htmlFor="filter">Filter by status</label>
-              <select ref={filterInput} id="filter" value={filter} onChange={(event) => setFilter(event.target.value)}>
-                <option value="">All statuses</option>
-                {statuses.map((status) => <option key={status}>{status}</option>)}
-              </select>
+            <div className="list-tools">
+              <div className="filter">
+                <label htmlFor="filter">Filter by status</label>
+                <select ref={filterInput} id="filter" value={filter} onChange={(event) => setFilter(event.target.value)}>
+                  <option value="">All statuses</option>
+                  {statuses.map((status) => <option key={status}>{status}</option>)}
+                </select>
+              </div>
+              <a className="history-link" href="/history">
+                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M3 12a9 9 0 1 1 2.65 6.36M3 12V7m0 5h5m4-5v5l3 2" />
+                </svg>
+                Recently deleted
+              </a>
             </div>
           </div>
           {notice && <p className="notice" role="status">{notice}</p>}
@@ -259,7 +247,7 @@ export default function App() {
                     </td>
                     <td role="cell" className="date-cell">
                       <span className="mobile-label" aria-hidden="true">Applied on</span>
-                      <time dateTime={record.applicationDate.slice(0, 10)}>{dateFormat.format(new Date(record.applicationDate))}</time>
+                      <time dateTime={record.applicationDate.slice(0, 10)}>{applicationDateFormat.format(new Date(record.applicationDate))}</time>
                     </td>
                     <td role="cell" className="stipend-cell">
                       <span className="mobile-label" aria-hidden="true">Stipend</span>

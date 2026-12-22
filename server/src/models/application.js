@@ -1,6 +1,9 @@
 import mongoose from 'mongoose';
 
 const statuses = ['Applied', 'Interview', 'Offer', 'Rejected', 'Ghosted'];
+export const historyLimit = 50;
+const historyRetentionSeconds = 7 * 24 * 60 * 60;
+export const historyOrder = { deletedAt: -1, _id: -1 };
 
 const applicationSchema = new mongoose.Schema({
   company: { type: String, trim: true, required: [true, 'Enter a company.'] },
@@ -13,6 +16,27 @@ const applicationSchema = new mongoose.Schema({
   },
   stipend: { type: String, trim: true, default: '' },
   notes: { type: String, trim: true, default: '' },
+  deletedAt: { type: Date },
 }, { timestamps: true, versionKey: false });
 
+applicationSchema.index({ deletedAt: 1 }, { expireAfterSeconds: historyRetentionSeconds });
+
 export const Application = mongoose.model('Application', applicationSchema);
+
+export function historyCutoff() {
+  return new Date(Date.now() - historyRetentionSeconds * 1000);
+}
+
+export async function trimDeletionHistory() {
+  const oldestKept = await Application.findOne({ deletedAt: { $gt: historyCutoff() } })
+    .sort(historyOrder).skip(historyLimit - 1).select('deletedAt').lean();
+  if (!oldestKept) return;
+
+  // Compare the deletion timestamp again so a restored or newly deleted record cannot be pruned by an old cutoff.
+  await Application.deleteMany({
+    $or: [
+      { deletedAt: { $lt: oldestKept.deletedAt } },
+      { deletedAt: oldestKept.deletedAt, _id: { $lt: oldestKept._id } },
+    ],
+  });
+}

@@ -1,5 +1,6 @@
 import { app } from './app.js';
 import { connectToDatabase } from './db.js';
+import { Application, trimDeletionHistory } from './models/application.js';
 
 const port = Number(process.env.PORT ?? 3000);
 
@@ -9,6 +10,8 @@ try {
   }
 
   await connectToDatabase(process.env.MONGODB_URI);
+  await Application.init();
+  await trimDeletionHistory();
   await new Promise((resolve, reject) => {
     app.listen(port, '127.0.0.1', (error) => {
       if (error) {

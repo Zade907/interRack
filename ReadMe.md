@@ -1,6 +1,6 @@
 # InterRack
 
-InterRack is a single-user dashboard for tracking internship applications. Save the company, role, application date, status, and optional stipend and notes. Use the dropdown in each row to update its status, or filter the table by Applied, Interview, Offer, Rejected, or Ghosted.
+InterRack is a single-user dashboard for tracking internship applications. Save the company, role, application date, status, and optional stipend and notes. Use the dropdown in each row to update its status, or filter the table by Applied, Interview, Offer, Rejected, or Ghosted. Open **Recently deleted** to see applied and deleted dates and restore any of the latest 50 deletions within seven days.
 
 ![InterRack dashboard with four fictional internship applications](docs/dashboard.png)
 
@@ -69,9 +69,11 @@ React renders the form and application list. Vite proxies requests under `/api` 
 | --- | --- |
 | `GET /api/health` | `200` when the database responds, or `503` when it is unavailable after startup |
 | `GET /api/applications` | `200` with the list, sorted by application date newest first |
+| `GET /api/applications/history` | `200` with up to 50 restorable applications, newest deletion first |
 | `POST /api/applications` | `201` with the created application |
 | `PATCH /api/applications/:id` | `200` with the updated application |
-| `DELETE /api/applications/:id` | `204` after deletion |
+| `DELETE /api/applications/:id` | `204` after moving the application to Recently deleted |
+| `POST /api/applications/:id/restore` | `200` with the restored application and its original application date |
 
 Create requests accept `company`, `role`, `applicationDate` in `YYYY-MM-DD` format, `status`, and optional `stipend` and `notes`. Stipend is text so it can include a currency, pay period, or `Unpaid`. A blank stipend clears the value. PATCH accepts any nonempty subset of those fields, including a status-only update from the table. Invalid input and malformed IDs return `400`. A valid ID with no matching application returns `404`.
 
@@ -84,7 +86,8 @@ Run `npm.cmd --prefix client run lint` and `npm.cmd --prefix client run build` f
 | Create and reload | Fields and notes persisted in MongoDB and reappeared in date order after reload. |
 | Edit and filter | Role edits and status changes from the row dropdown persisted after reload. The active filter reflected status changes, and a failed update restored the previous selection. |
 | Stipend | Stipends could be added, updated, and cleared. Older records without a stipend still displayed and could be edited. |
-| Cancel and confirm deletion | Cancelling preserved the record. Confirming removed it from the dashboard, API results, and MongoDB. |
+| Delete and restore | Cancelling preserved the record. Confirming moved it to Recently deleted, where it could be restored with its original fields and application date. |
+| History retention | The 50 newest deletions remain restorable. A MongoDB TTL index removes records after seven days, and the API excludes expired entries even before MongoDB finishes cleanup. |
 | Invalid requests | Blank fields, invalid calendar dates, unsupported statuses, malformed JSON, and malformed IDs returned `400`. Missing records returned `404`. Stored records were unchanged. |
 | API outage | Stopping Express produced an error with a retry button. Retry and reload succeeded after restart. |
 | Keyboard and layout | Keyboard navigation, edit focus, and cancel focus were checked in Edge. The layout fit widths of 1440, 390, and 320 pixels. |
