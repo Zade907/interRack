@@ -51,10 +51,11 @@ h2 { font-size: 1.1rem; }
 h3 { font-size: .95rem; }
 
 .tracker-page { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100dvh; overflow: hidden; }
-.workspace-header .tracker-header { padding: .4rem .75rem; }
+.workspace-header .tracker-header { padding: .4rem 1.25rem; }
 .mobile-panels { display: none; }
 .dashboard { display: grid; grid-template-columns: 15rem minmax(0, 1fr); min-height: 0; }
-.form-panel { min-width: 0; overflow: auto; padding: .65rem; border-right: 1px solid var(--border); background: var(--form-surface); }
+.form-panel { min-width: 0; overflow: auto; padding: .65rem 1rem; border-right: 1px solid var(--border); background: var(--form-surface); }
+.form-panel h2 { text-align: center; }
 .form-panel form { gap: .6rem; margin-top: .6rem; }
 form { display: grid; gap: .75rem; margin-top: .8rem; }
 .field { display: grid; align-content: start; gap: .22rem; }
@@ -135,7 +136,8 @@ button.confirm-delete:hover { background: #83191b; }
 .mobile-label { display: none; }
 
 @media (max-width: 48rem) {
-  .mobile-panels { display: flex; gap: .4rem; padding: .35rem .65rem; border-bottom: 1px solid var(--border); }
+  .workspace-header .tracker-header { padding-inline: 1rem; }
+  .mobile-panels { display: flex; gap: .4rem; padding: .35rem 1rem; border-bottom: 1px solid var(--border); }
   .mobile-panels button[aria-pressed='true'] { color: var(--accent); border-color: var(--accent); background: var(--soft-surface); }
   .dashboard { grid-template-columns: minmax(0, 1fr); }
   .pane-applications .form-panel, .pane-form .list-panel { display: none; }
