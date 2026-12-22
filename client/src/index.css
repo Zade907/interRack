@@ -68,9 +68,9 @@ button.primary:hover { background: #174785; }
 .records { width: 100%; border-collapse: collapse; font-size: .9rem; }
 .records th, .records td { padding: .62rem .55rem; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
 .records th { background: #f4f5f6; font-size: .8rem; font-weight: 650; }
-.application-cell, .stipend-cell { overflow-wrap: anywhere; }
-.records .application-cell { width: 34%; }
-.records .stipend-cell { width: 18%; }
+.application-cell, .location-cell, .stipend-cell { overflow-wrap: anywhere; }
+.records .application-cell { width: 27%; }
+.records :is(.location-cell, .stipend-cell) { width: 15%; }
 .date-cell time { white-space: nowrap; }
 .status-cell select { width: auto; max-width: 100%; }
 .role, .notes { color: var(--muted); }
@@ -106,7 +106,7 @@ button.confirm-delete:hover { background: #83191b; }
   .records tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; padding: .75rem 0; border-top: 1px solid var(--border); }
   .records tbody tr:last-child { border-bottom: 1px solid var(--border); }
   .records td { padding: 0; border: 0; }
-  .records :is(.application-cell, .stipend-cell) { width: auto; }
+  .records :is(.application-cell, .location-cell, .stipend-cell) { width: auto; }
   .application-cell { grid-column: 1 / -1; }
   .actions-cell { align-self: end; }
   .mobile-label { display: block; margin-bottom: .15rem; font-size: .75rem; font-weight: 600; color: var(--muted); }

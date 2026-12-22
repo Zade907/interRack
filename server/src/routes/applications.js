@@ -3,7 +3,7 @@ import { Application, historyCutoff, historyLimit, historyOrder, trimDeletionHis
 
 export const applications = Router();
 
-const fields = new Set(['company', 'role', 'applicationDate', 'status', 'stipend', 'notes']);
+const fields = new Set(['company', 'role', 'applicationDate', 'status', 'stipend', 'location', 'notes']);
 
 function validateBody(request, response, next) {
   const body = request.body;

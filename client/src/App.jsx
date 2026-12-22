@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { applicationDateFormat, requestApplications } from './applications.js'
 
 const statuses = ['Applied', 'Interview', 'Offer', 'Rejected', 'Ghosted']
-const emptyForm = { company: '', role: '', applicationDate: '', status: 'Applied', stipend: '', notes: '' }
+const emptyForm = { company: '', role: '', applicationDate: '', status: 'Applied', stipend: '', location: '', notes: '' }
 const deletionPreference = 'interrack.skipDeletionConfirmation'
 
 export default function App() {
@@ -77,6 +77,7 @@ export default function App() {
       applicationDate: record.applicationDate.slice(0, 10),
       status: record.status,
       stipend: record.stipend ?? '',
+      location: record.location ?? '',
       notes: record.notes ?? '',
     })
     setFormError('')
@@ -219,6 +220,10 @@ export default function App() {
               <input id="stipend" name="stipend" placeholder="e.g. ₹20,000/month" value={form.stipend} onChange={updateField} readOnly={saving} />
             </div>
             <div className="field">
+              <label htmlFor="location">Location <span className="optional">(optional)</span></label>
+              <input id="location" name="location" placeholder="City or Remote" maxLength={120} value={form.location} onChange={updateField} readOnly={saving} />
+            </div>
+            <div className="field">
               <label htmlFor="notes">Notes <span className="optional">(optional)</span></label>
               <textarea id="notes" name="notes" rows="3" value={form.notes} onChange={updateField} readOnly={saving} />
             </div>
@@ -270,6 +275,7 @@ export default function App() {
                 <tr role="row">
                   <th role="columnheader" scope="col">Company / Role</th>
                   <th role="columnheader" scope="col">Applied on</th>
+                  <th role="columnheader" scope="col">Location</th>
                   <th role="columnheader" scope="col">Stipend</th>
                   <th role="columnheader" scope="col">Status</th>
                   <th role="columnheader" scope="col">Actions</th>
@@ -291,6 +297,10 @@ export default function App() {
                     <td role="cell" className="date-cell">
                       <span className="mobile-label" aria-hidden="true">Applied on</span>
                       <time dateTime={record.applicationDate.slice(0, 10)}>{applicationDateFormat.format(new Date(record.applicationDate))}</time>
+                    </td>
+                    <td role="cell" className="location-cell">
+                      <span className="mobile-label" aria-hidden="true">Location</span>
+                      {record.location || <span className="unspecified" aria-label="No location specified">—</span>}
                     </td>
                     <td role="cell" className="stipend-cell">
                       <span className="mobile-label" aria-hidden="true">Stipend</span>

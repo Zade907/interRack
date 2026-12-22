@@ -1,6 +1,6 @@
 # InterRack
 
-InterRack is a single-user dashboard for tracking internship applications. Save the company, role, application date, status, and optional stipend and notes. Use the dropdown in each row to update its status, or filter the table by Applied, Interview, Offer, Rejected, or Ghosted. Open **Recently deleted** to see applied and deleted dates and restore any of the latest 50 deletions within seven days.
+InterRack is a single-user dashboard for tracking internship applications. Save the company, role, application date, status, and optional location, stipend, and notes. Use the dropdown in each row to update its status, or filter the table by Applied, Interview, Offer, Rejected, or Ghosted. Open **Recently deleted** to see applied and deleted dates and restore any of the latest 50 deletions within seven days.
 
 ![InterRack dashboard with four fictional internship applications](docs/dashboard.png)
 
@@ -46,7 +46,7 @@ Open the address printed by Vite to view the landing page. Choose **Start tracki
 
 ## Capture applications from Chrome or Edge
 
-The local InterRack Capture extension drafts applications from selected text or a screenshot of the visible job tab. Screenshot OCR runs in the extension with a bundled English model. Review the extracted company, role, stipend, and prep notes, then save the application to the running local API. InterRack stores the fields and notes in MongoDB. Screenshots and full posting text stay out of the database.
+The local InterRack Capture extension drafts applications from selected text or a screenshot of the visible job tab. Screenshot OCR runs in the extension with a bundled English model. Review the extracted company, role, location, stipend, and prep notes, then save the application to the running local API. Location can be a city or a work arrangement such as `Remote` or `Pune (Hybrid)`. InterRack stores the fields and notes in MongoDB. Screenshots and full posting text stay out of the database.
 
 From the repository root, build the extension.
 
@@ -75,7 +75,7 @@ React renders the form and application list. Vite proxies requests under `/api` 
 | `DELETE /api/applications/:id` | `204` after moving the application to Recently deleted |
 | `POST /api/applications/:id/restore` | `200` with the restored application and its original application date |
 
-Create requests accept `company`, `role`, `applicationDate` in `YYYY-MM-DD` format, `status`, and optional `stipend` and `notes`. Stipend is text so it can include a currency, pay period, or `Unpaid`. A blank stipend clears the value. PATCH accepts any nonempty subset of those fields, including a status-only update from the table. Invalid input and malformed IDs return `400`. A valid ID with no matching application returns `404`.
+Create requests accept `company`, `role`, `applicationDate` in `YYYY-MM-DD` format, `status`, and optional `location`, `stipend`, and `notes`. Location is text with a 120-character limit. Stipend is text so it can include a currency, pay period, or `Unpaid`. A blank location or stipend clears the value. PATCH accepts any nonempty subset of those fields, including a status-only update from the table. Invalid input and malformed IDs return `400`. A valid ID with no matching application returns `404`.
 
 ## Verification
 

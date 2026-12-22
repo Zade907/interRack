@@ -15,6 +15,7 @@ const applicationSchema = new mongoose.Schema({
     enum: { values: statuses, message: 'Choose Applied, Interview, Offer, Rejected, or Ghosted.' },
   },
   stipend: { type: String, trim: true, default: '' },
+  location: { type: String, trim: true, maxlength: [120, 'Location must be 120 characters or fewer.'], default: '' },
   notes: { type: String, trim: true, default: '' },
   deletedAt: { type: Date },
 }, { timestamps: true, versionKey: false });
