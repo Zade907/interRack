@@ -44,7 +44,7 @@ npm.cmd --prefix client run dev
 
 Open the address printed by Vite to view the landing page. Choose **Start tracking** to open the dashboard at `/app`. To check the default API and its MongoDB connection, run `curl.exe http://127.0.0.1:3000/api/health` and look for `{"status":"ok","database":"connected"}`.
 
-Open **Settings** in the tracker header to choose a light, dark, or system theme, update your profile picture and display name, or turn deletion confirmations back on. These preferences are saved in the current browser.
+Click the avatar to open **Profile** and update your picture or display name. Open **Settings** for appearance and deletion confirmations. These preferences are saved in the current browser. On narrow screens, use the tracker’s **Applications** and **Add application** buttons to switch between the list and form.
 
 ## Capture applications from Chrome or Edge
 

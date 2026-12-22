@@ -54,7 +54,7 @@ export default function History() {
   }
 
   return (
-    <main className="page-width">
+    <main className="page-width history-page">
       <TrackerHeader title="Recently deleted" />
       <div className="history-heading">
         <p>The latest 50 deletions are kept for up to 7 days.</p>

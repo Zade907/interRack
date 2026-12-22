@@ -21,6 +21,7 @@ export default function App() {
   const [statusUpdate, setStatusUpdate] = useState(null)
   const [editingId, setEditingId] = useState(null)
   const [filter, setFilter] = useState('')
+  const [activePane, setActivePane] = useState('applications')
   const [notice, setNotice] = useState('')
   const companyInput = useRef(null)
   const filterInput = useRef(null)
@@ -52,6 +53,10 @@ export default function App() {
     }
   }, [deleteCandidate])
 
+  useEffect(() => {
+    if (activePane === 'form') companyInput.current.focus()
+  }, [activePane])
+
   function reload() {
     setLoading(true)
     setLoadError('')
@@ -78,6 +83,7 @@ export default function App() {
     setFormError('')
     setActionError('')
     setNotice('')
+    setActivePane('form')
     companyInput.current.focus()
   }
 
@@ -89,8 +95,11 @@ export default function App() {
 
   function cancelEditing() {
     resetForm()
-    if (editTrigger.current?.isConnected) editTrigger.current.focus()
-    else filterInput.current.focus()
+    setActivePane('applications')
+    requestAnimationFrame(() => {
+      if (editTrigger.current?.isConnected) editTrigger.current.focus()
+      else filterInput.current?.focus()
+    })
   }
 
   async function saveApplication(event) {
@@ -106,6 +115,7 @@ export default function App() {
       await requestApplications(path, { method: editingId ? 'PATCH' : 'POST', body: form })
       resetForm()
       setNotice(editingId ? 'Application updated.' : 'Application added.')
+      setActivePane('applications')
       companyInput.current.focus()
       reload()
     } catch (error) {
@@ -181,11 +191,17 @@ export default function App() {
   }
 
   return (
-    <main className="page-width">
-      <TrackerHeader />
+    <main className="tracker-page">
+      <div className="workspace-header">
+        <TrackerHeader />
+        <div className="mobile-panels" role="group" aria-label="Tracker view">
+          <button type="button" aria-pressed={activePane === 'applications'} aria-controls="applications-panel" onClick={() => setActivePane('applications')}>Applications</button>
+          <button type="button" aria-pressed={activePane === 'form'} aria-controls="application-form-panel" onClick={() => setActivePane('form')}>{editingId ? 'Edit application' : 'Add application'}</button>
+        </div>
+      </div>
 
-      <div className="dashboard">
-        <section className="form-panel" aria-labelledby="form-title">
+      <div className={`dashboard pane-${activePane}`}>
+        <section className="form-panel" id="application-form-panel" aria-labelledby="form-title">
           <h2 id="form-title">{editingId ? 'Edit application' : 'Add application'}</h2>
           <form onSubmit={saveApplication}>
             <div className="field">
@@ -226,7 +242,7 @@ export default function App() {
           </form>
         </section>
 
-        <section className="list-panel" aria-labelledby="list-title">
+        <section className="list-panel" id="applications-panel" aria-labelledby="list-title">
           <div className="list-heading">
             <h2 id="list-title">Applications</h2>
             <div className="list-tools">
@@ -245,82 +261,84 @@ export default function App() {
               </a>
             </div>
           </div>
-          {notice && <p className="notice" role="status">{notice}</p>}
-          {actionError && <p className="action-error error" role="alert">{actionError}</p>}
-          {loading && <p className="list-state" role="status">Loading applications…</p>}
-          {!loading && loadError && (
-            <div className="list-state">
-              <p className="error" role="alert">{loadError}</p>
-              <button type="button" onClick={reload}>Try again</button>
-            </div>
-          )}
-          {!loading && !loadError && visibleRecords.length === 0 && (
-            <div className="list-state">
-              <h3>{filter ? 'No matching applications' : 'No applications yet'}</h3>
-              {filter && <button type="button" onClick={() => { setFilter(''); filterInput.current.focus() }}>Show all statuses</button>}
-            </div>
-          )}
-          {!loading && !loadError && visibleRecords.length > 0 && (
-            <table className="records" role="table" aria-labelledby="list-title">
-              <thead role="rowgroup">
-                <tr role="row">
-                  <th role="columnheader" scope="col">Company / Role</th>
-                  <th role="columnheader" scope="col">Applied on</th>
-                  <th role="columnheader" scope="col">Location</th>
-                  <th role="columnheader" scope="col">Stipend</th>
-                  <th role="columnheader" scope="col">Status</th>
-                  <th role="columnheader" scope="col">Actions</th>
-                </tr>
-              </thead>
-              <tbody role="rowgroup">
-                {visibleRecords.map((record) => (
-                  <tr role="row" key={record._id}>
-                    <td role="cell" className="application-cell">
-                      <strong>{record.company}</strong>
-                      <p className="role">{record.role}</p>
-                      {record.notes && (
-                        <details className="application-notes">
-                          <summary>Notes</summary>
-                          <p className="notes">{record.notes}</p>
-                        </details>
-                      )}
-                    </td>
-                    <td role="cell" className="date-cell">
-                      <span className="mobile-label" aria-hidden="true">Applied on</span>
-                      <time dateTime={record.applicationDate.slice(0, 10)}>{applicationDateFormat.format(new Date(record.applicationDate))}</time>
-                    </td>
-                    <td role="cell" className="location-cell">
-                      <span className="mobile-label" aria-hidden="true">Location</span>
-                      {record.location || <span className="unspecified" aria-label="No location specified">—</span>}
-                    </td>
-                    <td role="cell" className="stipend-cell">
-                      <span className="mobile-label" aria-hidden="true">Stipend</span>
-                      {record.stipend || <span className="unspecified" aria-label="Not specified">—</span>}
-                    </td>
-                    <td role="cell" className="status-cell">
-                      <span className="mobile-label" aria-hidden="true">Status</span>
-                      <select
-                        aria-label={`Status for ${record.role} at ${record.company}`}
-                        aria-disabled={busy}
-                        value={statusUpdate?.id === record._id ? statusUpdate.status : record.status}
-                        onChange={(event) => updateStatus(record, event)}
-                      >
-                        {statuses.map((status) => <option key={status}>{status}</option>)}
-                      </select>
-                    </td>
-                    <td role="cell" className="actions-cell">
-                      <div className="record-actions">
-                        <button type="button" disabled={busy} aria-label={`Edit ${record.role} at ${record.company}`} onClick={(event) => startEditing(record, event)}>Edit</button>
-                        <button type="button" className="delete" disabled={busy} aria-label={`Delete ${record.role} at ${record.company}`} onClick={() => requestDeletion(record)}>
-                          {deletingId === record._id ? 'Deleting…' : 'Delete'}
-                        </button>
-                      </div>
-                    </td>
+          <div className="applications-scroll" role="region" aria-label="Application list" tabIndex={0}>
+            {notice && <p className="notice" role="status">{notice}</p>}
+            {actionError && <p className="action-error error" role="alert">{actionError}</p>}
+            {loading && <p className="list-state" role="status">Loading applications…</p>}
+            {!loading && loadError && (
+              <div className="list-state">
+                <p className="error" role="alert">{loadError}</p>
+                <button type="button" onClick={reload}>Try again</button>
+              </div>
+            )}
+            {!loading && !loadError && visibleRecords.length === 0 && (
+              <div className="list-state">
+                <h3>{filter ? 'No matching applications' : 'No applications yet'}</h3>
+                {filter && <button type="button" onClick={() => { setFilter(''); filterInput.current.focus() }}>Show all statuses</button>}
+              </div>
+            )}
+            {!loading && !loadError && visibleRecords.length > 0 && (
+              <table className="records" role="table" aria-labelledby="list-title">
+                <thead role="rowgroup">
+                  <tr role="row">
+                    <th role="columnheader" scope="col">Company / Role</th>
+                    <th role="columnheader" scope="col">Applied on</th>
+                    <th role="columnheader" scope="col">Location</th>
+                    <th role="columnheader" scope="col">Stipend</th>
+                    <th role="columnheader" scope="col">Status</th>
+                    <th role="columnheader" scope="col">Actions</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
+                </thead>
+                <tbody role="rowgroup">
+                  {visibleRecords.map((record) => (
+                    <tr role="row" key={record._id}>
+                      <td role="cell" className="application-cell">
+                        <strong>{record.company}</strong>
+                        <p className="role">{record.role}</p>
+                        {record.notes && (
+                          <details className="application-notes">
+                            <summary>Notes</summary>
+                            <p className="notes">{record.notes}</p>
+                          </details>
+                        )}
+                      </td>
+                      <td role="cell" className="date-cell">
+                        <span className="mobile-label" aria-hidden="true">Applied on</span>
+                        <time dateTime={record.applicationDate.slice(0, 10)}>{applicationDateFormat.format(new Date(record.applicationDate))}</time>
+                      </td>
+                      <td role="cell" className="location-cell">
+                        <span className="mobile-label" aria-hidden="true">Location</span>
+                        {record.location || <span className="unspecified" aria-label="No location specified">—</span>}
+                      </td>
+                      <td role="cell" className="stipend-cell">
+                        <span className="mobile-label" aria-hidden="true">Stipend</span>
+                        {record.stipend || <span className="unspecified" aria-label="Not specified">—</span>}
+                      </td>
+                      <td role="cell" className="status-cell">
+                        <span className="mobile-label" aria-hidden="true">Status</span>
+                        <select
+                          aria-label={`Status for ${record.role} at ${record.company}`}
+                          aria-disabled={busy}
+                          value={statusUpdate?.id === record._id ? statusUpdate.status : record.status}
+                          onChange={(event) => updateStatus(record, event)}
+                        >
+                          {statuses.map((status) => <option key={status}>{status}</option>)}
+                        </select>
+                      </td>
+                      <td role="cell" className="actions-cell">
+                        <div className="record-actions">
+                          <button type="button" disabled={busy} aria-label={`Edit ${record.role} at ${record.company}`} onClick={(event) => startEditing(record, event)}>Edit</button>
+                          <button type="button" className="delete" disabled={busy} aria-label={`Delete ${record.role} at ${record.company}`} onClick={() => requestDeletion(record)}>
+                            {deletingId === record._id ? 'Deleting…' : 'Delete'}
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
         </section>
       </div>
       {deleteCandidate && (
