@@ -4,9 +4,13 @@ import './index.css'
 import App from './App.jsx'
 import History from './History.jsx'
 import Landing from './Landing.jsx'
+import Settings from './Settings.jsx'
+import { watchTheme } from './preferences.js'
 
 const path = window.location.pathname.replace(/\/$/, '')
-const Page = { '/app': App, '/history': History }[path] || Landing
+const Page = { '/app': App, '/history': History, '/settings': Settings }[path] || Landing
+
+watchTheme()
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

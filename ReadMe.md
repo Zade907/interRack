@@ -44,6 +44,8 @@ npm.cmd --prefix client run dev
 
 Open the address printed by Vite to view the landing page. Choose **Start tracking** to open the dashboard at `/app`. To check the default API and its MongoDB connection, run `curl.exe http://127.0.0.1:3000/api/health` and look for `{"status":"ok","database":"connected"}`.
 
+Open **Settings** in the tracker header to choose a light, dark, or system theme, update your profile picture and display name, or turn deletion confirmations back on. These preferences are saved in the current browser.
+
 ## Capture applications from Chrome or Edge
 
 The local InterRack Capture extension drafts applications from selected text or a screenshot of the visible job tab. Screenshot OCR runs in the extension with a bundled English model. Review the extracted company, role, location, stipend, and prep notes, then save the application to the running local API. Location can be a city or a work arrangement such as `Remote` or `Pune (Hybrid)`. InterRack stores the fields and notes in MongoDB. Screenshots and full posting text stay out of the database.

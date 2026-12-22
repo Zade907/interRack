@@ -49,7 +49,7 @@ Vite exposes `VITE_` variables in the browser. Use the prefix only for public va
 
 ## Deployment sequence
 
-1. Finish roadmap phases 2 and 3. Add production serving for `client/dist` in Express, with `/`, `/app`, and `/history` returning the frontend and unknown `/api` paths returning API errors. Add a build check that ensures missing or invalid production configuration stops startup. Use a synthetic database and distinct staging Redis, auth, and challenge credentials.
+1. Finish roadmap phases 2 and 3. Add production serving for `client/dist` in Express, with `/`, `/app`, `/history`, and `/settings` returning the frontend and unknown `/api` paths returning API errors. Add a build check that ensures missing or invalid production configuration stops startup. Use a synthetic database and distinct staging Redis, auth, and challenge credentials.
 2. In Atlas, create the staging cluster and restricted database user. Choose a supported region near the Render service. Add the Render egress ranges before testing the connection. Set a conservative MongoDB connection pool size and configure usage monitoring.
 3. In Render, create a Node web service from the repository root. Pin a supported Node 24 LTS version. Once static serving is implemented, use these settings.
 

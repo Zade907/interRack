@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { applicationDateFormat, requestApplications } from './applications.js'
+import { readPreference, savePreference } from './preferences.js'
+import TrackerHeader from './TrackerHeader.jsx'
 
 const statuses = ['Applied', 'Interview', 'Offer', 'Rejected', 'Ghosted']
 const emptyForm = { company: '', role: '', applicationDate: '', status: 'Applied', stipend: '', location: '', notes: '' }
-const deletionPreference = 'interrack.skipDeletionConfirmation'
 
 export default function App() {
   const [records, setRecords] = useState([])
@@ -16,13 +17,7 @@ export default function App() {
   const [saving, setSaving] = useState(false)
   const [deletingId, setDeletingId] = useState(null)
   const [deleteCandidate, setDeleteCandidate] = useState(null)
-  const [skipDeletionConfirmation, setSkipDeletionConfirmation] = useState(() => {
-    try {
-      return localStorage.getItem(deletionPreference) === 'true'
-    } catch {
-      return false
-    }
-  })
+  const [skipDeletionConfirmation, setSkipDeletionConfirmation] = useState(() => readPreference('skipDeletionConfirmation') === 'true')
   const [statusUpdate, setStatusUpdate] = useState(null)
   const [editingId, setEditingId] = useState(null)
   const [filter, setFilter] = useState('')
@@ -136,11 +131,7 @@ export default function App() {
 
     if (dialog.querySelector('input[name="skipConfirmation"]').checked) {
       setSkipDeletionConfirmation(true)
-      try {
-        localStorage.setItem(deletionPreference, 'true')
-      } catch {
-        // The preference still applies while this page remains open.
-      }
+      savePreference('skipDeletionConfirmation', 'true')
     }
     deleteApplication(deleteCandidate)
   }
@@ -191,7 +182,7 @@ export default function App() {
 
   return (
     <main className="page-width">
-      <h1><a className="tracker-home" href="/">InterRack</a></h1>
+      <TrackerHeader />
 
       <div className="dashboard">
         <section className="form-panel" aria-labelledby="form-title">

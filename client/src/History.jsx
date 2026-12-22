@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { applicationDateFormat, requestApplications } from './applications.js'
+import TrackerHeader from './TrackerHeader.jsx'
 
 const deletionFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
 
@@ -54,7 +55,7 @@ export default function History() {
 
   return (
     <main className="page-width">
-      <h1>Recently deleted</h1>
+      <TrackerHeader title="Recently deleted" />
       <div className="history-heading">
         <p>The latest 50 deletions are kept for up to 7 days.</p>
         <a ref={trackerLink} href="/app">Back to tracker</a>
