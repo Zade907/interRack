@@ -244,7 +244,7 @@ export default function App() {
 
         <section className="list-panel" id="applications-panel" aria-labelledby="list-title">
           <div className="list-heading">
-            <h2 id="list-title">Applications</h2>
+            <h1 id="list-title">Applications</h1>
             <div className="list-tools">
               <div className="filter">
                 <label htmlFor="filter">Filter by status</label>
@@ -317,6 +317,8 @@ export default function App() {
                       <td role="cell" className="status-cell">
                         <span className="mobile-label" aria-hidden="true">Status</span>
                         <select
+                          className="status-tag"
+                          data-status={statusUpdate?.id === record._id ? statusUpdate.status : record.status}
                           aria-label={`Status for ${record.role} at ${record.company}`}
                           aria-disabled={busy}
                           value={statusUpdate?.id === record._id ? statusUpdate.status : record.status}

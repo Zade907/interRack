@@ -83,7 +83,7 @@ export default function Profile() {
               <label htmlFor="profile-name">Display name</label>
               <input id="profile-name" maxLength={60} value={name} onChange={(event) => setName(event.target.value)} />
             </div>
-            <button type="submit">Save name</button>
+            <button className="primary" type="submit">Save name</button>
           </form>
           <div className="field">
             <label htmlFor="profile-photo">Profile picture</label>

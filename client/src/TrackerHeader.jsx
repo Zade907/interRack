@@ -6,7 +6,10 @@ export default function TrackerHeader({ title, profile = getProfile() }) {
 
   return (
     <header className="tracker-header">
-      <h1>{title || <a className="tracker-home" href="/">InterRack</a>}</h1>
+      <div className="tracker-identity">
+        <a className="wordmark" href="/"><span className="rack-mark" aria-hidden="true" />InterRack</a>
+        {title && <h1>{title}</h1>}
+      </div>
       <nav className="tracker-nav" aria-label="Profile and settings">
         <a className="profile-picture" href="/profile" aria-label="Profile" aria-current={title === 'Profile' ? 'page' : undefined}>
           {profile.photo ? <img src={profile.photo} alt="" /> : <span aria-hidden="true">{initials}</span>}
